@@ -31,6 +31,28 @@ export function MemberCard({ m, still = false }: { m: Member; still?: boolean })
       el.removeEventListener("pointerleave", reset);
     };
   }, [still]);
+  if (m.edition === "deuce")
+    return (
+      <div className="mcard-stage">
+        <div className="mcard dcard" ref={ref} role="img" aria-label={`Metic Deuce edition member card for ${m.name}, ${formatNumber(m.number)}`}>
+          <div className="mcard-top">
+            <Wordmark size={30} />
+            <span>Off Court Club</span>
+          </div>
+          <img className="dcard-face" src="img/deuce-face.jpg" alt="" />
+          <p className="mcard-name">{m.name}</p>
+          <div className="mcard-base">
+            <span>
+              Deuce edition
+              <br />
+              Since {formatJoined(m.joined)}
+            </span>
+            <b>{formatNumber(m.number)}</b>
+          </div>
+          <div className="mcard-shine" aria-hidden="true" />
+        </div>
+      </div>
+    );
   return (
     <div className="mcard-stage">
       <div className="mcard" ref={ref} style={{ "--series": s.colour } as React.CSSProperties} role="img" aria-label={`Metic member card for ${m.name}, ${formatNumber(m.number)}, World Series ${s.number}`}>

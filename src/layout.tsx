@@ -143,9 +143,10 @@ export function Bag() {
   );
 }
 
-export function Footer() {
+export function Footer({ hideJoin = false }: { hideJoin?: boolean }) {
   return (
     <footer className="ft">
+      {!hideJoin && (
       <div className="ft-join">
         <h2>Join the club</h2>
         <p>First access to every series, and your own numbered member card.</p>
@@ -153,6 +154,7 @@ export function Footer() {
           {loadMember() ? "View my member card" : "Get my member card"}
         </a>
       </div>
+      )}
       <div className="ft-cols">
         <div>
           <h3>Shop</h3>
@@ -162,6 +164,9 @@ export function Footer() {
         <div>
           <h3>Metic</h3>
           <a href="#/world">The World</a>
+          <a href="#/deuce" className="ft-deuce">
+            Meet Deuce ✦
+          </a>
           {site.instagram && (
             <a href={site.instagram} target="_blank" rel="noreferrer">
               Instagram

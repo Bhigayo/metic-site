@@ -1,10 +1,13 @@
 import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/400-italic.css";
+import "@fontsource-variable/archivo/standard.css";
+import "@fontsource-variable/archivo/standard-italic.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/shrikhand/400.css";
 import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/500.css";
+import "@fontsource/dm-sans/700.css";
 import "./styles.css";
 import { addLine, setLineQty, type CartLine } from "./cart";
 import { site } from "./config";
@@ -13,6 +16,7 @@ import { ThanksPage } from "./Checkout";
 import { products } from "./catalogue";
 import { applyLive, loadLive } from "./shop-api";
 import { Bag, Footer, Header } from "./layout";
+import { Deuce } from "./Deuce";
 import { Home, NotFound, PasswordPage, ProductPage, SeriesIndex, SeriesPage, Shipping, Shop, World } from "./pages";
 import { CartContext, type Cart } from "./store";
 
@@ -22,9 +26,9 @@ const Till = lazy(() => import("./till/Till"));
 
 // Routes after the # so it works on GitHub Pages with your own domain:
 //   #/admin and #/till are for you (sign in); they work even while the shop is locked
-//   #/ · #/shop · #/products/<slug> · #/series · #/series/<slug> · #/world · #/shipping · #/join · #/thanks
+//   #/ · #/deuce · #/shop · #/products/<slug> · #/series · #/series/<slug> · #/world · #/shipping · #/join · #/thanks
 type Route =
-  | { page: "home" | "shop" | "world" | "series" | "shipping" | "join" | "thanks" | "missing" }
+  | { page: "home" | "shop" | "world" | "series" | "shipping" | "join" | "thanks" | "deuce" | "missing" }
   | { page: "product"; slug: string }
   | { page: "one-series"; slug: string };
 
@@ -33,7 +37,7 @@ function readRoute(): Route {
   if (!a) return { page: "home" };
   if (a === "products" && b) return { page: "product", slug: decodeURIComponent(b) };
   if (a === "series" && b) return { page: "one-series", slug: decodeURIComponent(b) };
-  if (a === "shop" || a === "world" || a === "series" || a === "shipping" || a === "join" || a === "thanks") return { page: a };
+  if (a === "shop" || a === "deuce" || a === "world" || a === "series" || a === "shipping" || a === "join" || a === "thanks") return { page: a };
   return { page: "missing" };
 }
 
@@ -106,6 +110,14 @@ function App() {
     setOpen,
   };
 
+  if (route.page === "deuce")
+    return (
+      <CartContext.Provider value={cart}>
+        <Deuce />
+        <Bag />
+      </CartContext.Provider>
+    );
+
   return (
     <CartContext.Provider value={cart}>
       <Header />
@@ -121,7 +133,7 @@ function App() {
         {route.page === "one-series" && <SeriesPage key={route.slug} slug={route.slug} />}
         {route.page === "missing" && <NotFound />}
       </main>
-      <Footer />
+      <Footer hideJoin={route.page === "home"} />
       <Bag />
     </CartContext.Provider>
   );

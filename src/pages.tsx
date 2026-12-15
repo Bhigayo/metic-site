@@ -20,70 +20,113 @@ function useTitle(t?: string) {
 const seriesOf = (p: Product) => allSeries.find((s) => s.number === p.series);
 
 /* ---------- Home ---------- */
+// One question runs the whole page: what keeps you grounded? Each section answers part of it.
 export function Home() {
   useTitle();
-  const past = allSeries.filter((s) => s.status === "archived").at(-1);
+  const ordered = [...products].sort((x, y) => (x.series === liveSeries.number ? 0 : 1) - (y.series === liveSeries.number ? 0 : 1));
   return (
     <>
-      <section className="hero">
-        <img src={liveSeries.image} alt={`Metic World Series ${liveSeries.number} campaign`} />
-        <div className="hero-cap">
-          <p>World Series {liveSeries.number}</p>
-          <h1>{liveSeries.name}</h1>
-          <a href="#/shop">Shop the series</a>
+      <section className="h-hero">
+        <div className="h-hero-text">
+          <p className="kicker">Est. Reading, UK</p>
+          <div>
+            <h1>
+              What keeps you <i>grounded?</i>
+            </h1>
+            <p className="h-lede">For us it is three things: two homes, a tennis court, and ambition we keep quiet. Everything Metic makes starts there.</p>
+            <div className="h-ctas">
+              <a href="#/shop" className="btn">
+                Shop the {liveSeries.name}
+              </a>
+              <a href="#/world" className="btn ghost">
+                Read our story
+              </a>
+            </div>
+          </div>
+          <p className="h-sign">Quiet Souls. Loud Visions.</p>
+        </div>
+        <figure className="h-hero-img">
+          <img src="img/phone.jpg" alt="Burgundy mules and brown trousers on a patchwork carpet beside an orange rotary phone" />
+        </figure>
+      </section>
+
+      <section className="h-sec h-story">
+        <p className="kicker">01 · The ground we stand on</p>
+        <p className="h-statement">Metic is dual heritage filtered through tennis culture. We make clothes in small runs and release them as chapters, so every piece belongs to a story.</p>
+        <div className="h-pillars">
+          <div>
+            <h3>Two homes</h3>
+            <p>Two cultures in one wardrobe, carried in the details more than the logo.</p>
+          </div>
+          <div>
+            <h3>One court</h3>
+            <p>Every piece is named for the game: The Rally, The Ace, The Drop Shot, The Baseline.</p>
+          </div>
+          <div>
+            <h3>Quiet ambition</h3>
+            <p>No noise, no shouting. Small runs, made with intention, for the ones paying attention.</p>
+          </div>
         </div>
       </section>
 
-      <section className="intro">
-        <p>Metic is clothing for the ones who move quietly. Made in small runs and released in numbered series, each one a chapter. Between Reading and Lagos, built on intention.</p>
-      </section>
-
-      <section className="block">
-        <div className="block-head">
-          <h2>New in</h2>
-          <a href="#/shop">View all</a>
-        </div>
-        <Grid items={products} />
-      </section>
-
-      {past && (
-        <section className="spread">
-          <div className="spread-text">
-            <p className="kicker">World Series {past.number}</p>
-            <h2>{past.name}</h2>
-            <p>{past.intro}</p>
-            <a href={`#/series/${past.slug}`} className="u-link">
-              Explore the series
+      <section className="h-shop">
+        <div className="h-sec">
+          <div className="h-head">
+            <div>
+              <p className="kicker">02 · The current chapter</p>
+              <h2 className="h-title">
+                World Series {liveSeries.number} <i>{liveSeries.name}</i>
+              </h2>
+              <p className="h-lede">{liveSeries.intro}</p>
+            </div>
+            <a href="#/shop" className="u-link">
+              Shop all
             </a>
           </div>
-          <figure className="spread-a">
-            <img src={past.image} alt="" />
-          </figure>
-          <figure className="spread-b">
-            <img src="img/rally-tank.jpg" alt="" />
-            <figcaption>The Rally tank, cream</figcaption>
-          </figure>
-        </section>
-      )}
+          <Grid items={ordered} />
+        </div>
+      </section>
 
-      <section className="banner">
-        <img src="img/street.jpg" alt="" />
+      <section className="h-sec">
+        <p className="kicker">03 · Every chapter so far</p>
+        <div className="h-chapters">
+          {allSeries.map((s) => {
+            const inner = (
+              <>
+                <span className="h-ch-num">{s.number}</span>
+                <span className="h-ch-name">{s.name}</span>
+                <span className="h-ch-intro">{s.status === "studio" ? "The next chapter is being made. Members hear first." : s.intro}</span>
+                <span className={`h-ch-state ${s.status}`}>{s.status === "live" ? "● Live" : s.status === "archived" ? "Archive" : "Soon"}</span>
+              </>
+            );
+            return s.status === "studio" ? (
+              <div key={s.slug} className="h-ch soon">
+                {inner}
+              </div>
+            ) : (
+              <a key={s.slug} href={`#/series/${s.slug}`} className="h-ch">
+                {inner}
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="h-next">
+        <figure>
+          <img src="img/box-spread.jpg" alt="Cream moulded case opened to show burgundy mules" loading="lazy" />
+        </figure>
         <div>
-          <p>The World</p>
-          <h2>This is not a brand.</h2>
-          <a href="#/world">Read the manifesto</a>
+          <p className="kicker">04 · What comes next</p>
+          <h2>
+            Grounded, <i>literally.</i>
+          </h2>
+          <p>The Footwear Division begins with The Baseline 001 Mule: a modern mule for everyday movement, deep burgundy with a star on the heel.</p>
+          <span className="h-pill">Coming soon</span>
         </div>
       </section>
 
       <MembersTeaser />
-
-      <section className="block">
-        <div className="block-head">
-          <h2>The Series</h2>
-          <a href="#/series">All chapters</a>
-        </div>
-        <SeriesTiles />
-      </section>
     </>
   );
 }
@@ -94,8 +137,8 @@ function MembersTeaser() {
   return (
     <section className="members">
       <div className="members-text">
-        <p className="kicker">Membership</p>
-        <h2>{m ? `You're member ${String(m.number).padStart(4, "0")}.` : "Join the club."}</h2>
+        <p className="kicker">05 · Your seat</p>
+        <h2>{m ? `You're member ${String(m.number).padStart(4, "0")}.` : "Stay grounded. Join the club."}</h2>
         <p>{m ? "Your card lives here. Save it for your story any time." : "Get your own numbered member card, and first access to every series before it's public."}</p>
         <a href="#/join" className="btn">
           {m ? "View my card" : "Get my member card"}
@@ -280,9 +323,20 @@ export function ProductPage({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
+      {s && (
+        <section className="pdp-chapter">
+          <p className="kicker">From chapter {s.number}</p>
+          <div>
+            <p className="h-statement">{s.intro}</p>
+            <a href={`#/series/${s.slug}`} className="u-link">
+              Read the chapter
+            </a>
+          </div>
+        </section>
+      )}
       <section className="block">
         <div className="block-head">
-          <h2>You may also like</h2>
+          <h2>More from Metic</h2>
         </div>
         <Grid items={more} />
       </section>

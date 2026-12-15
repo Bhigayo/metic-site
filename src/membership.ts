@@ -3,9 +3,30 @@
 
 import { liveSeries } from "./series";
 
-export type Member = { name: string; email: string; number: number; joined: string; series: string };
+/** edition "deuce": the loud Deuce card, for people who join from (or visit) the Deuce page. */
+export type Member = { name: string; email: string; number: number; joined: string; series: string; edition?: "deuce" };
 
 const KEY = "metic:member";
+const DEUCE_KEY = "metic:deuce";
+
+/** Visiting #/deuce unlocks the Deuce edition card on this device, and upgrades an existing member's card. */
+export function unlockDeuce() {
+  try {
+    localStorage.setItem(DEUCE_KEY, "1");
+  } catch {
+    // fine
+  }
+  const m = loadMember();
+  if (m && m.edition !== "deuce") saveMember({ ...m, edition: "deuce" });
+}
+
+export function deuceUnlocked() {
+  try {
+    return localStorage.getItem(DEUCE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function cleanName(raw: string) {
   return raw.replace(/\s+/g, " ").trim().slice(0, 22);
@@ -28,7 +49,9 @@ export function formatJoined(iso: string) {
 }
 
 export function makeMember(name: string, email: string, now = new Date()): Member {
-  return { name: cleanName(name), email: email.trim().toLowerCase(), number: memberNumber(email), joined: now.toISOString(), series: liveSeries.number };
+  const m: Member = { name: cleanName(name), email: email.trim().toLowerCase(), number: memberNumber(email), joined: now.toISOString(), series: liveSeries.number };
+  if (deuceUnlocked()) m.edition = "deuce";
+  return m;
 }
 
 export function loadMember(): Member | null {
@@ -70,12 +93,12 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
 }
 
 function wordmark(ctx: CanvasRenderingContext2D, x: number, y: number, px: number, colour: string) {
-  ctx.font = `500 ${px}px "Cormorant Garamond"`;
+  ctx.font = `italic 900 ${px}px "Archivo Variable"`;
   ctx.fillStyle = colour;
   ctx.textBaseline = "alphabetic";
   ctx.fillText("metic", x, y);
   const w = ctx.measureText("metic").width;
-  star(ctx, x + w + px * 0.04, y - px * 0.78, px * 0.3, colour);
+  star(ctx, x + w + px * 0.06, y - px * 0.62, px * 0.4, colour);
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -90,16 +113,19 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 export async function drawStory(m: Member, colour: string, seriesName: string): Promise<HTMLCanvasElement> {
   await Promise.all([
-    document.fonts.load('500 120px "Cormorant Garamond"'),
-    document.fonts.load('400 italic 120px "Cormorant Garamond"'),
+    document.fonts.load('400 120px "Instrument Serif"'),
+    document.fonts.load('400 italic 120px "Instrument Serif"'),
     document.fonts.load('500 30px "DM Sans"'),
+    document.fonts.load('italic 900 76px "Archivo Variable"'),
+    document.fonts.load('400 120px "Shrikhand"'),
   ]);
+  if (m.edition === "deuce") return drawDeuceStory(m);
   const c = document.createElement("canvas");
   c.width = 1080;
   c.height = 1920;
   const ctx = c.getContext("2d")!;
-  const cream = "#fbfaf7";
-  const ink = "#151412";
+  const cream = "#f6eee2";
+  const ink = "#241614";
 
   // Background: the series colour with soft film grain
   ctx.fillStyle = colour;
@@ -154,10 +180,10 @@ export async function drawStory(m: Member, colour: string, seriesName: string): 
   ctx.textAlign = "left";
   ctx.fillStyle = ink;
   let size = 84;
-  ctx.font = `italic 400 ${size}px "Cormorant Garamond"`;
+  ctx.font = `italic 400 ${size}px "Instrument Serif"`;
   while (ctx.measureText(m.name).width > R - L && size > 40) {
     size -= 4;
-    ctx.font = `italic 400 ${size}px "Cormorant Garamond"`;
+    ctx.font = `italic 400 ${size}px "Instrument Serif"`;
   }
   ctx.fillText(m.name, L, 150);
 
@@ -173,10 +199,98 @@ export async function drawStory(m: Member, colour: string, seriesName: string): 
   // Footer
   ctx.textAlign = "center";
   ctx.fillStyle = cream;
-  ctx.font = 'italic 400 64px "Cormorant Garamond"';
+  ctx.font = 'italic 400 64px "Instrument Serif"';
   ctx.fillText("Quiet souls. Loud visions.", 540, 1560);
   ctx.font = '500 28px "DM Sans"';
   ctx.fillText(`MEMBER SINCE ${formatJoined(m.joined)}  ·  METICAPPAREL.COM`, 540, 1640);
+  return c;
+}
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement | null>((res) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = () => res(null);
+    i.src = src;
+  });
+}
+
+/** The Deuce edition: cobalt, bubble type, Deuce peeking from the card. */
+async function drawDeuceStory(m: Member): Promise<HTMLCanvasElement> {
+  const c = document.createElement("canvas");
+  c.width = 1080;
+  c.height = 1920;
+  const ctx = c.getContext("2d")!;
+  const cobalt = "#1f3bb0";
+  const navy = "#0e1f6e";
+  const sun = "#f7c948";
+  const cream = "#f6eee2";
+  ctx.fillStyle = cobalt;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  ctx.textAlign = "center";
+  ctx.font = '400 150px "Shrikhand"';
+  ctx.fillStyle = navy;
+  ctx.fillText("Deuce", 548, 368);
+  ctx.fillStyle = cream;
+  ctx.fillText("Deuce", 540, 360);
+  ctx.fillStyle = sun;
+  ctx.font = '500 32px "DM Sans"';
+  ctx.fillText("OFF COURT CLUB  ·  DEUCE EDITION", 540, 440);
+
+  const face = await loadImage("img/deuce-face.jpg");
+  ctx.save();
+  ctx.translate(540, 980);
+  ctx.rotate((3 * Math.PI) / 180);
+  const W = 860;
+  const H = 540;
+  ctx.fillStyle = navy;
+  roundRect(ctx, -W / 2 + 22, -H / 2 + 22, W, H, 32);
+  ctx.fill();
+  roundRect(ctx, -W / 2, -H / 2, W, H, 32);
+  ctx.fillStyle = cream;
+  ctx.fill();
+  const L = -W / 2 + 56;
+  const R = W / 2 - 56;
+  if (face) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(R - 110, -H / 2 + 150, 120, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(face, R - 230, -H / 2 + 30, 240, 252);
+    ctx.restore();
+    ctx.strokeStyle = cobalt;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(R - 110, -H / 2 + 150, 120, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.textAlign = "left";
+  wordmark(ctx, L, -H / 2 + 104, 64, cobalt);
+  ctx.fillStyle = "#14205e";
+  let size = 96;
+  ctx.font = `400 ${size}px "Shrikhand"`;
+  while (ctx.measureText(m.name).width > R - L - 260 && size > 44) {
+    size -= 4;
+    ctx.font = `400 ${size}px "Shrikhand"`;
+  }
+  ctx.fillText(m.name, L, 110);
+  ctx.font = '500 26px "DM Sans"';
+  ctx.fillStyle = "#5468b8";
+  ctx.fillText(`MEMBER SINCE ${formatJoined(m.joined)}`, L, H / 2 - 56);
+  ctx.textAlign = "right";
+  ctx.fillStyle = cobalt;
+  ctx.font = '500 46px "DM Sans"';
+  ctx.fillText(formatNumber(m.number).toUpperCase(), R, H / 2 - 52);
+  ctx.restore();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = sun;
+  ctx.font = '400 72px "Shrikhand"';
+  ctx.fillText("Always courtside.", 540, 1580);
+  ctx.fillStyle = cream;
+  ctx.font = '500 28px "DM Sans"';
+  ctx.fillText("METICAPPAREL.COM/#/DEUCE", 540, 1660);
   return c;
 }
 
