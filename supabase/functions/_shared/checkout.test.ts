@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { corsHeaders, friendlyError, orderFromSession, parseBasket, sessionParams } from "./checkout";
+import { products } from "../../../src/catalogue";
+import { CHECKOUT_INFO, checkoutName, corsHeaders, friendlyError, orderFromSession, parseBasket, sessionParams } from "./checkout";
 
 describe("checkout logic", () => {
   it("accepts a normal basket and merges repeats", () => {
@@ -23,11 +24,38 @@ describe("checkout logic", () => {
 
   it("builds a Stripe session from database prices", () => {
     const p = sessionParams([{ slug: "the-ace-metic-baby-tee", size: "M", qty: 2, name: "The Ace - Metic Baby Tee", unit_pence: 3000 }], "ref-1", "https://meticapparel.com/", 1000);
-    expect(p.line_items[0]).toEqual({ quantity: 2, price_data: { currency: "gbp", unit_amount: 3000, product_data: { name: "The Ace - Metic Baby Tee", description: "Size M" } } });
+    expect(p.line_items[0]).toEqual({
+      quantity: 2,
+      price_data: {
+        currency: "gbp",
+        unit_amount: 3000,
+        product_data: { name: "The Ace · Baby Tee", description: "Size M · World Series 01", images: ["https://meticapparel.com/img/the-ace.jpg"] },
+      },
+    });
+    expect(p.custom_text.shipping_address.message).toContain("1–2 working days");
     expect(p.success_url).toBe("https://meticapparel.com/?session_id={CHECKOUT_SESSION_ID}#/thanks");
     expect(p.expires_at).toBe(1000 + 1800);
     expect(p.client_reference_id).toBe("ref-1");
     expect(p.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(395);
+  });
+
+  it("has a checkout photo and chapter for every product, matching the catalogue", () => {
+    for (const p of products) {
+      expect(CHECKOUT_INFO[p.slug], p.slug).toBeDefined();
+      expect(CHECKOUT_INFO[p.slug].image).toBe(p.images[0]);
+      expect(CHECKOUT_INFO[p.slug].series).toBe(p.series);
+    }
+  });
+
+  it("tidies product names for checkout", () => {
+    expect(checkoutName("METIC Oversized Tee")).toBe("Oversized Tee");
+    expect(checkoutName("The Ace - Metic Baby Tee")).toBe("The Ace · Baby Tee");
+    expect(checkoutName("Metic Tank Top - Rally")).toBe("Tank Top · Rally");
+  });
+
+  it("leaves out photos when the site isn't on https", () => {
+    const p = sessionParams([{ slug: "metic-oversized-tee", size: "L", qty: 1, name: "METIC Oversized Tee", unit_pence: 3000 }], "r", "http://localhost:5173", 0);
+    expect(p.line_items[0].price_data.product_data).not.toHaveProperty("images");
   });
 
   it("explains database errors kindly", () => {

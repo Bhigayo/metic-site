@@ -13,6 +13,30 @@ export const FREE_SHIPPING_OVER_PENCE = 0;
 /** Countries you ship to (two-letter codes). */
 export const SHIP_TO = ["GB"];
 
+/** Shown on Stripe's checkout page. Change the wording here. */
+export const DISPATCH_NOTE = "Packed by hand and dispatched in 1–2 working days.";
+export const SUBMIT_NOTE = "Quiet Souls. Loud Visions. Thank you for supporting Metic.";
+
+/**
+ * Photo and chapter for each product on the checkout page. Keep in step with src/catalogue.ts
+ * (a test fails if a product is missing here). Photos are served from the live site's /img folder.
+ */
+export const CHECKOUT_INFO: Record<string, { image: string; series: string }> = {
+  "metic-oversized-tee": { image: "img/oversized-tee.jpg", series: "02" },
+  "metic-tank-top-rally": { image: "img/rally-tank.jpg", series: "01" },
+  "the-ace-metic-baby-tee": { image: "img/the-ace.jpg", series: "01" },
+  "the-drop-shot-metic-baby-tee": { image: "img/drop-shot.jpg", series: "01" },
+};
+
+/** "METIC Oversized Tee" → "Oversized Tee", "The Ace - Metic Baby Tee" → "The Ace · Baby Tee". */
+export function checkoutName(name: string) {
+  return name
+    .replace(/^metic\s+/i, "")
+    .replace(/\s*-\s*metic\s+/i, " · ")
+    .replace(/\s*-\s*/, " · ")
+    .trim();
+}
+
 /** Checks what the browser sent. Never trusts it for prices: those come from the database. */
 export function parseBasket(body: unknown): BasketLine[] | null {
   if (!body || typeof body !== "object") return null;
@@ -41,6 +65,16 @@ export function friendlyError(message: string): { code: string; message: string;
   return { code: "error", message: "Checkout couldn't start. Please try again in a moment." };
 }
 
+function checkoutProduct(l: HeldLine, site: string) {
+  const info = CHECKOUT_INFO[l.slug];
+  return {
+    name: checkoutName(l.name),
+    description: info ? `Size ${l.size} · World Series ${info.series}` : `Size ${l.size}`,
+    // Stripe needs full https addresses; photos only show once the site is live on that address.
+    ...(info && site.startsWith("https://") ? { images: [`${site}/${info.image}`] } : {}),
+  };
+}
+
 /** The options for stripe.checkout.sessions.create. */
 export function sessionParams(lines: HeldLine[], ref: string, siteUrl: string, nowSeconds: number) {
   const site = siteUrl.replace(/\/+$/, "");
@@ -66,13 +100,17 @@ export function sessionParams(lines: HeldLine[], ref: string, siteUrl: string, n
       price_data: {
         currency: "gbp",
         unit_amount: l.unit_pence,
-        product_data: { name: l.name, description: `Size ${l.size}` },
+        product_data: checkoutProduct(l, site),
       },
     })),
     shipping_address_collection: { allowed_countries: SHIP_TO },
     shipping_options: shipping,
     phone_number_collection: { enabled: true },
     allow_promotion_codes: true,
+    custom_text: {
+      shipping_address: { message: DISPATCH_NOTE },
+      submit: { message: SUBMIT_NOTE },
+    },
     // The stock is held for this long. Stripe's minimum is 30 minutes.
     expires_at: nowSeconds + 30 * 60,
     success_url: `${site}/?session_id={CHECKOUT_SESSION_ID}#/thanks`,
