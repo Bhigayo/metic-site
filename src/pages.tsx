@@ -36,7 +36,7 @@ export function Home() {
             <p className="h-lede">For us it is three things: two homes, a tennis court, and ambition we keep quiet. Everything Metic makes starts there.</p>
             <div className="h-ctas">
               <a href="#/shop" className="btn">
-                Shop the {liveSeries.name}
+                Shop {liveSeries.name}
               </a>
               <a href="#/world" className="btn ghost">
                 Read our story
