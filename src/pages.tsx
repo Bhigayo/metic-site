@@ -122,7 +122,7 @@ export function Home() {
             Grounded, <i>literally.</i>
           </h2>
           <p>The Footwear Division begins with The Baseline 001 Mule: a modern mule for everyday movement, deep burgundy with a star on the heel.</p>
-          <span className="h-pill">Coming soon</span>
+          <a className="h-pill" href="baseline/">Take it apart in 3D</a>
         </div>
       </section>
 

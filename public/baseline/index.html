@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Baseline 001 Mule · Metic</title>
+<meta name="claude:search" content="A scrolling 3D launch page for the Metic Baseline 001 mule. As you scroll, the burgundy shoe turns to show its vents, heel star and sole, the footbed slides out and splits into three layers, then you pick a colour. Dark burgundy studio look, bold condensed headings. A product teardown or exploded view page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Scroll to take apart The Baseline 001 Mule, the first shoe from the Metic Footwear Division. Coming soon.">
+<meta name="theme-color" content="#1b0d10">
+<meta property="og:title" content="The Baseline 001 Mule"><meta property="og:description" content="Quiet Souls, Loud Steps. Scroll to take it apart.">
+<meta property="og:image" content="https://www.meticapparel.com/baseline/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%236e1a24' d='M10 0C10.8 6.5 13.5 9.2 20 10 13.5 10.8 10.8 13.5 10 20 9.2 13.5 6.5 10.8 0 10 6.5 9.2 9.2 6.5 10 0Z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-standard-italic.woff2);font-weight:100 900;font-stretch:62% 125%;font-style:italic;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-italic.woff2);font-style:italic;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-500-normal.woff2);font-weight:500;font-display:swap}
+:root{color-scheme:dark;--bg:#1b0d10;--ink:#f6eee2;--soft:#d0b7ab;--line:#6b3f46;--glow:#4d232b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.stage{position:fixed;inset:0;height:100lvh;background:radial-gradient(80% 65% at 60% 48%,var(--glow) 0,#2a1317 55%,#160a0c 100%)}
+canvas{width:100%;height:100%;display:block;opacity:0;transition:opacity 1.6s}.ready canvas{opacity:1}
+a{color:inherit}
+header{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,4vw,56px)}
+.wm{font:italic 900 32px/1 Archivo,sans-serif;letter-spacing:-.04em;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.wm svg{width:.5em;height:.5em;margin-left:.06em;fill:currentColor}
+header span{font-weight:500;font-size:15px;color:var(--soft)}
+main{position:relative;z-index:2}
+section{min-height:135vh;min-height:135svh;padding:0 clamp(20px,4vw,56px)}
+section>div{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:min(440px,40vw);opacity:0;transition:opacity .45s}
+section.on>div{opacity:1}
+section:last-child{min-height:100vh;min-height:100svh}
+h1,h2{margin:0;font:900 clamp(44px,6vw,92px)/.9 Archivo,sans-serif;font-stretch:70%;text-transform:uppercase;text-wrap:balance}
+h1 i,h2 i{font:italic 400 1.08em/.8 "Instrument Serif",serif;text-transform:none}
+h2{font-size:clamp(38px,4.6vw,70px)}
+p{margin:18px 0 0;max-width:36ch;color:var(--soft)}
+.go{display:inline-flex;align-items:center;min-height:52px;margin-top:28px;padding:0 28px;border-radius:26px;background:var(--ink);color:#4a0f17;font-weight:500;text-decoration:none}
+.go:hover{background:#fff}
+small{display:block;margin-top:28px;color:var(--soft);font-size:14px;max-width:44ch}
+.cols{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.cols button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 8px;border-radius:24px;border:1px solid var(--line);background:#1b0d10b0;color:var(--ink);font:500 16px "DM Sans",sans-serif;cursor:pointer}
+.cols button::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--c);border:1px solid #ffffff30}
+.cols button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:4px}
+.tag{position:fixed;z-index:2;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .3s;font-weight:500;white-space:nowrap}
+.tag::before{content:"";display:inline-block;width:30px;height:1px;background:var(--ink);vertical-align:middle;margin-right:10px}
+.load{position:fixed;z-index:2;left:0;bottom:0;height:3px;width:0;background:var(--ink);transition:width .2s,opacity .6s}.ready .load{opacity:0}
+#sorry{position:fixed;z-index:2;right:20px;bottom:20px;margin:0;font-size:14px}
+@media(max-width:760px){
+ body{font-size:16px}.wm{font-size:28px}
+ section>div{max-width:none;justify-content:flex-end;padding-bottom:max(36px,env(safe-area-inset-bottom))}
+ main::before{content:"";position:fixed;inset:auto 0 0;height:52vh;background:linear-gradient(transparent,#160a0c 62%);z-index:-1}
+ h1{font-size:clamp(46px,15vw,72px)}h2{font-size:clamp(38px,11.5vw,56px)}p{margin-top:12px}.tag{font-size:14px}.tag::before{width:16px;margin-right:6px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="stage"><canvas id="c" role="img" aria-label="3D model of the Baseline 001 mule. It turns and comes apart as you scroll."></canvas></div>
+<header><a class="wm" href="https://www.meticapparel.com/" aria-label="Metic home">metic<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10.8 6.5 13.5 9.2 20 10 13.5 10.8 10.8 13.5 10 20 9.2 13.5 6.5 10.8 0 10 6.5 9.2 9.2 6.5 10 0Z"/></svg></a><span>Coming soon</span></header>
+<main>
+<section><div><h1>The Baseline 001 <i>Mule</i></h1><p>A modern mule for everyday movement, and the first shoe from our Footwear Division. Scroll to take it apart.</p></div></section>
+<section><div><h2>Cut on <i>one side</i></h2><p>Two angled vents and our name, pressed into the outer side only. The inner side stays plain.</p></div></section>
+<section><div><h2>A star on <i>the heel</i></h2><p>It’s the last thing people see as you walk away.</p></div></section>
+<section><div><h2>Waves <i>underfoot</i></h2><p>The tread ripples out from the middle, under a 35 mm platform.</p></div></section>
+<section><div><h2>The footbed <i>lifts out</i></h2><p>It isn’t glued down, so you can take it out, clean it, or swap in your own insole.</p></div></section>
+<section><div><h2>Three layers, <i>one shell</i></h2><p>A soft top, cushioning foam and a support core, sitting inside a single printed piece.</p></div></section>
+<section><div><h2>Pick <i>your colour</i></h2><p id="colnote" aria-live="polite"></p><div class="cols" id="cols" role="group" aria-label="Colour"></div></div></section>
+<section><div><h2>Quiet Souls, <i>Loud Steps.</i></h2><p>The Baseline 001 is coming soon. Members hear first.</p><a class="go" href="https://www.meticapparel.com/#/join">Join the club</a><small>This is a 3D model of our P1 prototype design. The finished mule may look a little different.</small></div></section>
+</main>
+<div id="tags" aria-hidden="true"></div><div class="load" id="load"></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="mule.js"></script>
+</body></html>
